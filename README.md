@@ -1,12 +1,12 @@
 # Pixora AI
 
-A Next.js App Router studio for generating AI videos with native audio and AI images through fal.ai.
+A Next.js AI media studio powered by the Google Gemini API through Google AI Studio.
 
 ## Requirements
 
 - Node.js 20.9 or newer
 - npm
-- A fal.ai account and API key
+- A Google AI Studio API key
 
 ## Setup
 
@@ -15,13 +15,15 @@ npm install
 cp .env.example .env.local
 ```
 
-Add your key to `.env.local`:
+Add your Google AI Studio key to `.env.local`:
 
 ```env
-FAL_KEY=your_fal_api_key_here
+GEMINI_API_KEY=your_google_ai_studio_api_key_here
 ```
 
-Run the development server:
+Create an API key at [Google AI Studio](https://aistudio.google.com/app/apikey). Keep the key on the server; never use a `NEXT_PUBLIC_` prefix or commit `.env.local`.
+
+Run locally:
 
 ```bash
 npm run dev
@@ -31,27 +33,26 @@ Open http://localhost:3000.
 
 ## Models
 
-- Video, text-to-video: `fal-ai/kling-video/v2.6/pro/text-to-video`
-- Video, image-to-video: `fal-ai/kling-video/v2.6/pro/image-to-video`
-- Image: `fal-ai/flux/schnell`
+- Images: `gemini-nano-banana-2.1` via the Gemini Interactions API.
+- Videos with native audio: `veo-3.1-fast-generate-preview`.
+- Video generation runs asynchronously. Pixora stores the Google operation name and checks it through `/api/status`.
+- Video downloads are proxied through `/api/download`; Google-generated video files are retained for a limited period, so download important results promptly.
 
-Video jobs are submitted to fal's queue and checked through `/api/status`. The app does not keep a Vercel function open while a video renders. Media downloads are proxied through `/api/download`, which only permits HTTPS URLs on fal.media hosts.
+## Important pricing note
+
+Using Google AI Studio does not mean every model is free. Google's current Gemini API pricing lists no free tier for image generation or Veo video generation. Check the [official pricing page](https://ai.google.dev/gemini-api/docs/pricing) before generating media. The app does not provide free credits or bypass provider billing.
+
+Veo supports 6- or 8-second videos and 16:9 or 9:16 aspect ratios. Image generation supports the studio's 16:9, 9:16, and 1:1 prompt formats.
 
 ## Deploy to Vercel
 
 1. Push this repository to GitHub.
-2. Import the repository into Vercel.
-3. Add `FAL_KEY` in Project Settings → Environment Variables for Production, Preview, and Development as appropriate.
+2. Import `jeevanav37/pixora` into Vercel.
+3. Add `GEMINI_API_KEY` in Project Settings → Environment Variables for Production, Preview, and Development as appropriate.
 4. Redeploy after adding or changing the variable.
 
-Never add the fal key to a `NEXT_PUBLIC_` variable or commit `.env.local`.
+Do not commit `.env.local`.
 
 ## Session history
 
-Generated media history is stored in browser localStorage. It is browser-local and not a cloud database. fal media URLs are subject to fal's media retention policies; download important outputs to keep them.
-
-## Notes
-
-- Reference images are accepted for video generation and uploaded from the server to fal storage.
-- The video model generates native audio by default. Browser playback starts with sound available, but browsers require a user gesture before autoplay with sound.
-- Progress is an estimated UI indicator. Queue state and completion are obtained from fal.
+Generated media history is stored in browser localStorage. It is browser-local and not a cloud database. Google video files have limited retention; download important videos promptly.
